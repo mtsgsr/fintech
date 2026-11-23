@@ -1,14 +1,40 @@
 import React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  CheckIcon,
+  ClockIcon,
+  CopyIcon,
+  LayersIcon,
+  PaymentMethodIcon,
+  PrinterIcon,
+  ReceiptIcon,
+  XIcon,
+} from "../assets/ReceiptIcons";
 import EmptyState from "../components/EmptyState";
 import Skeleton from "../components/Skeleton";
 import StatusBadge from "../components/StatusBadge";
 import { useData } from "../context/DataContext";
 import { usePreferences } from "../context/PreferencesContext";
+import { SaleStatus } from "../types/sale";
 import { formatDisplayDate } from "../utils/date";
 import { formatCurrency, formatPaymentMethodLabel } from "../utils/format";
 import styles from "./Sale.module.css";
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+const STATUS_CARD_CLASS: Record<SaleStatus, string> = {
+  paid: styles.statusPaid,
+  processing: styles.statusProcessing,
+  failed: styles.statusFailed,
+};
 
 const Sale = () => {
   const { id } = useParams();
@@ -35,12 +61,12 @@ const Sale = () => {
       <section className={styles.page} aria-label="Loading transaction details">
         <div className={styles.receipt}>
           <Skeleton width="40%" height={28} />
-          <Skeleton width="100%" height={48} />
+          <Skeleton width="100%" height={56} />
           <div className={styles.grid}>
-            <Skeleton height={72} />
-            <Skeleton height={72} />
-            <Skeleton height={72} />
-            <Skeleton height={72} />
+            <Skeleton height={76} />
+            <Skeleton height={76} />
+            <Skeleton height={76} />
+            <Skeleton height={76} />
           </div>
         </div>
       </section>
@@ -80,67 +106,194 @@ const Sale = () => {
         )}`
       : "Single payment";
 
+  const finalStepClass =
+    sale.status === "paid"
+      ? styles.stepDone
+      : sale.status === "processing"
+      ? styles.stepPending
+      : styles.stepFailed;
+
+  const finalStepTitle =
+    sale.status === "paid"
+      ? "Settled"
+      : sale.status === "processing"
+      ? "Settling"
+      : "Declined";
+
+  const finalStepSubtitle =
+    sale.status === "paid"
+      ? "Funds captured"
+      : sale.status === "processing"
+      ? "In progress"
+      : "Payment failed";
+
   return (
     <section className={styles.page} aria-label="Transaction receipt">
-      <Link to="/sales" className={styles.backLink}>
-        ← Back to Sales
-      </Link>
+      <div className={styles.actionBar}>
+        <Link to="/sales" className={styles.backLink}>
+          <ArrowLeftIcon width={16} height={16} />
+          Back to Sales
+        </Link>
 
-      <article className={styles.receipt}>
+        <button
+          type="button"
+          className={styles.printBtn}
+          onClick={() => window.print()}
+        >
+          <PrinterIcon width={15} height={15} />
+          Print Receipt
+        </button>
+      </div>
+
+      <article
+        className={`${styles.receipt} ${STATUS_CARD_CLASS[sale.status]}`}
+      >
         <header className={styles.receiptHeader}>
-          <div className={styles.customerInfo}>
-            <h2 className={styles.customerName}>{sale.customerName}</h2>
-            <span className={styles.customerEmail}>{sale.customerEmail}</span>
+          <div className={styles.customerGroup}>
+            <span className={styles.avatar} aria-hidden="true">
+              {getInitials(sale.customerName)}
+            </span>
+            <div className={styles.customerInfo}>
+              <h2 className={styles.customerName}>{sale.customerName}</h2>
+              <a
+                href={`mailto:${sale.customerEmail}`}
+                className={styles.customerEmail}
+              >
+                {sale.customerEmail}
+              </a>
+            </div>
           </div>
 
           <div className={styles.amountBlock}>
             <span className={`${styles.amount} tabular-nums`}>
               {formatCurrency(sale.amount, currency, rates)}
             </span>
+            {currency === "BRL" && (
+              <span className={`${styles.baseAmount} tabular-nums`}>
+                Base: {formatCurrency(sale.amount, "USD", rates)} USD
+              </span>
+            )}
             <StatusBadge status={sale.status} />
           </div>
         </header>
 
+        <ol className={styles.timeline} aria-label="Payment progress">
+          <li className={`${styles.step} ${styles.stepDone}`}>
+            <span className={styles.stepIcon}>
+              <CheckIcon width={14} height={14} />
+            </span>
+            <div className={styles.stepText}>
+              <span className={styles.stepTitle}>Created</span>
+              <span className={styles.stepSubtitle}>
+                {formatDisplayDate(sale.isoDate)}
+              </span>
+            </div>
+          </li>
+
+          <li
+            className={`${styles.step} ${
+              sale.status === "failed" ? styles.stepFailed : styles.stepDone
+            }`}
+          >
+            <span className={styles.stepIcon}>
+              {sale.status === "failed" ? (
+                <XIcon width={14} height={14} />
+              ) : (
+                <CheckIcon width={14} height={14} />
+              )}
+            </span>
+            <div className={styles.stepText}>
+              <span className={styles.stepTitle}>Authorized</span>
+              <span className={styles.stepSubtitle}>
+                {sale.status === "failed" ? "Issuer rejected" : "Verified"}
+              </span>
+            </div>
+          </li>
+
+          <li className={`${styles.step} ${finalStepClass}`}>
+            <span className={styles.stepIcon}>
+              {sale.status === "paid" ? (
+                <CheckIcon width={14} height={14} />
+              ) : sale.status === "processing" ? (
+                <ClockIcon width={14} height={14} />
+              ) : (
+                <XIcon width={14} height={14} />
+              )}
+            </span>
+            <div className={styles.stepText}>
+              <span className={styles.stepTitle}>{finalStepTitle}</span>
+              <span className={styles.stepSubtitle}>{finalStepSubtitle}</span>
+            </div>
+          </li>
+        </ol>
+
         <div className={styles.idBar}>
-          <div>
+          <div className={styles.idGroup}>
             <span className={styles.idLabel}>Transaction ID</span>
             <span className={styles.idValue}>{sale.id}</span>
           </div>
           <button
             type="button"
-            className={styles.copyBtn}
+            className={`${styles.copyBtn}${
+              copied ? ` ${styles.copyBtnSuccess}` : ""
+            }`}
             onClick={handleCopyId}
           >
-            {copied ? "Copied!" : "Copy ID"}
+            {copied ? (
+              <CheckIcon width={14} height={14} />
+            ) : (
+              <CopyIcon width={14} height={14} />
+            )}
+            {copied ? "Copied" : "Copy ID"}
           </button>
         </div>
 
         <dl className={styles.grid}>
           <div className={styles.detailItem}>
-            <dt className={styles.detailLabel}>Product / Plan</dt>
-            <dd className={styles.detailValue}>{sale.plan}</dd>
+            <span className={styles.detailIcon}>
+              <LayersIcon />
+            </span>
+            <div className={styles.detailContent}>
+              <dt className={styles.detailLabel}>Product / Plan</dt>
+              <dd className={styles.detailValue}>{sale.plan}</dd>
+            </div>
           </div>
 
           <div className={styles.detailItem}>
-            <dt className={styles.detailLabel}>Timestamp</dt>
-            <dd className={`${styles.detailValue} tabular-nums`}>
-              {formatDisplayDate(sale.isoDate)}
-              {timePart ? ` · ${timePart}` : ""}
-            </dd>
+            <span className={styles.detailIcon}>
+              <CalendarIcon />
+            </span>
+            <div className={styles.detailContent}>
+              <dt className={styles.detailLabel}>Timestamp</dt>
+              <dd className={`${styles.detailValue} tabular-nums`}>
+                {formatDisplayDate(sale.isoDate)}
+                {timePart ? ` · ${timePart}` : ""}
+              </dd>
+            </div>
           </div>
 
           <div className={styles.detailItem}>
-            <dt className={styles.detailLabel}>Payment Method</dt>
-            <dd className={styles.detailValue}>
-              {formatPaymentMethodLabel(sale.paymentMethod)}
-            </dd>
+            <span className={styles.detailIcon}>
+              <PaymentMethodIcon method={sale.paymentMethod} />
+            </span>
+            <div className={styles.detailContent}>
+              <dt className={styles.detailLabel}>Payment Method</dt>
+              <dd className={styles.detailValue}>
+                {formatPaymentMethodLabel(sale.paymentMethod)}
+              </dd>
+            </div>
           </div>
 
           <div className={styles.detailItem}>
-            <dt className={styles.detailLabel}>Installments</dt>
-            <dd className={`${styles.detailValue} tabular-nums`}>
-              {installmentText}
-            </dd>
+            <span className={styles.detailIcon}>
+              <ReceiptIcon />
+            </span>
+            <div className={styles.detailContent}>
+              <dt className={styles.detailLabel}>Installments</dt>
+              <dd className={`${styles.detailValue} tabular-nums`}>
+                {installmentText}
+              </dd>
+            </div>
           </div>
         </dl>
       </article>

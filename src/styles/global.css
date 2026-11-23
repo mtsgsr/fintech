@@ -90,3 +90,14 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  .app-shell {
+    display: block;
+    padding: 0;
+  }
+
+  .app-shell aside {
+    display: none;
+  }
+}
