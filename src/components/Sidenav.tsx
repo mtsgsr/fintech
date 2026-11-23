@@ -1,16 +1,14 @@
 import { NavLink } from "react-router-dom";
 
 import FintechSVG from "../assets/FintechSVG";
-import overviewIcon from "../assets/icons/resumo.svg";
-import salesIcon from "../assets/icons/vendas.svg";
-import settingsIcon from "../assets/icons/configuracoes.svg";
+import { OverviewIcon, SalesIcon, SettingsIcon } from "../assets/NavIcons";
 import { usePreferences } from "../context/PreferencesContext";
 import styles from "./Sidenav.module.css";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Overview", icon: overviewIcon, end: true },
-  { to: "/sales", label: "Sales", icon: salesIcon, end: false },
-  { to: "/settings", label: "Settings", icon: settingsIcon, end: true },
+  { to: "/", label: "Overview", Icon: OverviewIcon, end: true },
+  { to: "/sales", label: "Sales", Icon: SalesIcon, end: false },
+  { to: "/settings", label: "Settings", Icon: SettingsIcon, end: true },
 ] as const;
 
 const Sidenav = () => {
@@ -24,19 +22,19 @@ const Sidenav = () => {
         </div>
         <nav aria-label="Primary navigation">
           <ul className={styles.navList}>
-            {NAV_ITEMS.map(item => (
-              <li key={item.to}>
+            {NAV_ITEMS.map(({ to, label, Icon, end }) => (
+              <li key={to}>
                 <NavLink
-                  to={item.to}
-                  end={item.end}
+                  to={to}
+                  end={end}
                   className={({ isActive }) =>
                     `${styles.navLink}${isActive ? ` ${styles.navLinkActive}` : ""}`
                   }
                 >
                   <span className={styles.iconWrap} aria-hidden="true">
-                    <img src={item.icon} alt="" />
+                    <Icon />
                   </span>
-                  <span>{item.label}</span>
+                  <span>{label}</span>
                 </NavLink>
               </li>
             ))}
