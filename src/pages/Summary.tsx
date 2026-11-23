@@ -1,13 +1,14 @@
 import React from "react";
 
 import EmptyState from "../components/EmptyState";
-import SalesGraph from "../components/SalesGraph";
 import Skeleton from "../components/Skeleton";
 import { useData } from "../context/DataContext";
 import { usePreferences } from "../context/PreferencesContext";
 import { PaymentMethod } from "../types/sale";
 import { formatCurrency } from "../utils/format";
 import styles from "./Summary.module.css";
+
+const SalesGraph = React.lazy(() => import("../components/SalesGraph"));
 
 const PAYMENT_METHODS: PaymentMethod[] = ["card", "wallet", "ach", "wire"];
 
@@ -178,7 +179,9 @@ const Summary = () => {
             {t.overview.totalTransactionsInPeriod(metrics.totalCount)}
           </span>
         </div>
-        <SalesGraph data={data} />
+        <React.Suspense fallback={<Skeleton height={320} width="100%" />}>
+          <SalesGraph data={data} />
+        </React.Suspense>
       </section>
 
       <section
