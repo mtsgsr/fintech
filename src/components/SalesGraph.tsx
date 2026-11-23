@@ -25,13 +25,13 @@ interface SaleDay {
   failed: number;
 }
 
-function aggregateByDay(data: Sale[]): SaleDay[] {
+function aggregateByDay(data: Sale[], locale: string): SaleDay[] {
   const days = data.reduce<Record<string, SaleDay>>((acc, item) => {
     const day = item.isoDate;
     if (!acc[day]) {
       acc[day] = {
         isoDate: day,
-        label: formatShortChartDate(day),
+        label: formatShortChartDate(day, locale),
         paid: 0,
         processing: 0,
         failed: 0,
@@ -78,14 +78,17 @@ interface SalesGraphProps {
 }
 
 const SalesGraph = ({ data }: SalesGraphProps) => {
-  const { currency, rates } = usePreferences();
-  const chartData = React.useMemo(() => aggregateByDay(data), [data]);
+  const { currency, rates, locale, t } = usePreferences();
+  const chartData = React.useMemo(
+    () => aggregateByDay(data, locale),
+    [data, locale]
+  );
 
   if (chartData.length === 0) {
     return (
       <EmptyState
-        title="No revenue activity in this range"
-        description="Try selecting a wider date range or one of the monthly presets above."
+        title={t.overview.noChartActivityTitle}
+        description={t.overview.noChartActivityDesc}
       />
     );
   }
@@ -124,7 +127,7 @@ const SalesGraph = ({ data }: SalesGraphProps) => {
           <Line
             type="monotone"
             dataKey="paid"
-            name="Paid"
+            name={t.status.paid}
             stroke="var(--status-paid)"
             strokeWidth={2.5}
             dot={false}
@@ -133,7 +136,7 @@ const SalesGraph = ({ data }: SalesGraphProps) => {
           <Line
             type="monotone"
             dataKey="processing"
-            name="Processing"
+            name={t.status.processing}
             stroke="var(--status-processing)"
             strokeWidth={2.5}
             dot={false}
@@ -142,7 +145,7 @@ const SalesGraph = ({ data }: SalesGraphProps) => {
           <Line
             type="monotone"
             dataKey="failed"
-            name="Failed"
+            name={t.status.failed}
             stroke="var(--status-failed)"
             strokeWidth={2}
             dot={false}

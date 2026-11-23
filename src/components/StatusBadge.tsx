@@ -1,5 +1,5 @@
+import { usePreferences } from "../context/PreferencesContext";
 import { SaleStatus } from "../types/sale";
-import { formatStatusLabel } from "../utils/format";
 import styles from "./StatusBadge.module.css";
 
 interface StatusBadgeProps {
@@ -7,10 +7,12 @@ interface StatusBadgeProps {
 }
 
 const StatusBadge = ({ status }: StatusBadgeProps) => {
+  const { t } = usePreferences();
+
   return (
     <span className={`${styles.badge} ${styles[status]}`}>
       <span className={styles.dot} aria-hidden="true" />
-      {formatStatusLabel(status)}
+      {t.status[status]}
     </span>
   );
 };

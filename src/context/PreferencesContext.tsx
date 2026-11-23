@@ -1,5 +1,6 @@
 import React from "react";
 import useFetch from "../hooks/useFetch";
+import { Language, Translations, translations } from "../i18n/translations";
 import {
   CurrencyCode,
   DEFAULT_EXCHANGE_RATES,
@@ -19,6 +20,7 @@ interface FrankfurterResponse {
 
 interface StoredPreferences {
   theme: ThemeMode;
+  language: Language;
   currency: CurrencyCode;
   useLiveFx: boolean;
 }
@@ -28,6 +30,7 @@ const FRANKFURTER_URL = "https://api.frankfurter.app/latest?from=USD&to=BRL";
 
 const DEFAULT_PREFERENCES: StoredPreferences = {
   theme: "dark",
+  language: "en",
   currency: "USD",
   useLiveFx: true,
 };
@@ -39,6 +42,7 @@ function readStoredPreferences(): StoredPreferences {
     const parsed = JSON.parse(raw) as Partial<StoredPreferences>;
     return {
       theme: parsed.theme === "light" ? "light" : "dark",
+      language: parsed.language === "pt-BR" ? "pt-BR" : "en",
       currency: parsed.currency === "BRL" ? "BRL" : "USD",
       useLiveFx:
         typeof parsed.useLiveFx === "boolean" ? parsed.useLiveFx : true,
@@ -52,6 +56,11 @@ interface PreferencesContextValue {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+  language: Language;
+  setLanguage: (language: Language) => void;
+  toggleLanguage: () => void;
+  locale: "en-US" | "pt-BR";
+  t: Translations;
   currency: CurrencyCode;
   setCurrency: (currency: CurrencyCode) => void;
   useLiveFx: boolean;
@@ -82,6 +91,7 @@ export const PreferencesProvider = ({ children }: React.PropsWithChildren) => {
 
   React.useEffect(() => {
     document.documentElement.dataset.theme = prefs.theme;
+    document.documentElement.lang = prefs.language;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
     } catch {
@@ -132,6 +142,17 @@ export const PreferencesProvider = ({ children }: React.PropsWithChildren) => {
     }));
   }, []);
 
+  const setLanguage = React.useCallback((language: Language) => {
+    setPrefs(prev => ({ ...prev, language }));
+  }, []);
+
+  const toggleLanguage = React.useCallback(() => {
+    setPrefs(prev => ({
+      ...prev,
+      language: prev.language === "en" ? "pt-BR" : "en",
+    }));
+  }, []);
+
   const setCurrency = React.useCallback((currency: CurrencyCode) => {
     setPrefs(prev => ({ ...prev, currency }));
   }, []);
@@ -149,6 +170,11 @@ export const PreferencesProvider = ({ children }: React.PropsWithChildren) => {
       theme: prefs.theme,
       setTheme,
       toggleTheme,
+      language: prefs.language,
+      setLanguage,
+      toggleLanguage,
+      locale: prefs.language === "pt-BR" ? "pt-BR" : "en-US",
+      t: translations[prefs.language],
       currency: prefs.currency,
       setCurrency,
       useLiveFx: prefs.useLiveFx,
@@ -161,10 +187,13 @@ export const PreferencesProvider = ({ children }: React.PropsWithChildren) => {
     }),
     [
       prefs.theme,
+      prefs.language,
       prefs.currency,
       prefs.useLiveFx,
       setTheme,
       toggleTheme,
+      setLanguage,
+      toggleLanguage,
       setCurrency,
       setUseLiveFx,
       rates,

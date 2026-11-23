@@ -5,14 +5,14 @@ import { OverviewIcon, SalesIcon, SettingsIcon } from "../assets/NavIcons";
 import { usePreferences } from "../context/PreferencesContext";
 import styles from "./Sidenav.module.css";
 
-const NAV_ITEMS = [
-  { to: "/", label: "Overview", Icon: OverviewIcon, end: true },
-  { to: "/sales", label: "Sales", Icon: SalesIcon, end: false },
-  { to: "/settings", label: "Settings", Icon: SettingsIcon, end: true },
-] as const;
-
 const Sidenav = () => {
-  const { theme, toggleTheme } = usePreferences();
+  const { theme, toggleTheme, language, toggleLanguage, t } = usePreferences();
+
+  const navItems = [
+    { to: "/", label: t.nav.overview, Icon: OverviewIcon, end: true },
+    { to: "/sales", label: t.nav.sales, Icon: SalesIcon, end: false },
+    { to: "/settings", label: t.nav.settings, Icon: SettingsIcon, end: true },
+  ] as const;
 
   return (
     <aside className={styles.sidenav} aria-label="Sidebar">
@@ -22,7 +22,7 @@ const Sidenav = () => {
         </div>
         <nav aria-label="Primary navigation">
           <ul className={styles.navList}>
-            {NAV_ITEMS.map(({ to, label, Icon, end }) => (
+            {navItems.map(({ to, label, Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -47,10 +47,20 @@ const Sidenav = () => {
           type="button"
           className={styles.themeBtn}
           onClick={toggleTheme}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          aria-label={t.nav.switchThemeTo(theme === "dark" ? "light" : "dark")}
         >
-          <span>Theme</span>
-          <span>{theme === "dark" ? "Dark" : "Light"}</span>
+          <span>{t.nav.theme}</span>
+          <span>{theme === "dark" ? t.nav.dark : t.nav.light}</span>
+        </button>
+
+        <button
+          type="button"
+          className={styles.themeBtn}
+          onClick={toggleLanguage}
+          aria-label={t.nav.switchLanguage}
+        >
+          <span>{t.nav.language}</span>
+          <span>{language === "pt-BR" ? "PT-BR" : "EN"}</span>
         </button>
       </div>
     </aside>

@@ -18,6 +18,7 @@ A clean, responsive fintech analytics dashboard built with **React**, **TypeScri
   - Receipt-style detail view with copy-to-clipboard Transaction ID, customer email, plan, payment method, and installment breakdown.
 - **Settings (`/settings`)**
   - **Dark & Light Theme** powered by CSS custom properties and persisted in `localStorage`.
+  - **EN / PT-BR Language Switcher** with typed translations and localized `Intl.DateTimeFormat` dates/months.
   - **USD / BRL Currency Switcher** backed by live ECB reference rates from the [Frankfurter API](https://www.frankfurter.app/) with automatic offline fallback.
 
 ---

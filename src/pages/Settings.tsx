@@ -5,6 +5,8 @@ const Settings = () => {
   const {
     theme,
     setTheme,
+    language,
+    setLanguage,
     currency,
     setCurrency,
     useLiveFx,
@@ -14,23 +16,21 @@ const Settings = () => {
     fxDate,
     refetchFx,
     resetPreferences,
+    t,
   } = usePreferences();
 
   return (
-    <section className={styles.page} aria-label="Application settings">
+    <section className={styles.page} aria-label={t.routes.settingsTitle}>
       <div className={styles.card}>
         <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>Appearance</h2>
-          <p className={styles.cardDescription}>
-            Choose your preferred color theme. Saved automatically in your
-            browser.
-          </p>
+          <h2 className={styles.cardTitle}>{t.settings.appearanceTitle}</h2>
+          <p className={styles.cardDescription}>{t.settings.appearanceDesc}</p>
         </div>
 
         <div
           className={styles.segmented}
           role="group"
-          aria-label="Theme selection"
+          aria-label={t.settings.appearanceTitle}
         >
           <button
             type="button"
@@ -40,7 +40,7 @@ const Settings = () => {
             aria-pressed={theme === "dark"}
             onClick={() => setTheme("dark")}
           >
-            Dark Mode
+            {t.settings.darkMode}
           </button>
           <button
             type="button"
@@ -50,24 +50,55 @@ const Settings = () => {
             aria-pressed={theme === "light"}
             onClick={() => setTheme("light")}
           >
-            Light Mode
+            {t.settings.lightMode}
           </button>
         </div>
       </div>
 
       <div className={styles.card}>
         <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>Display Currency</h2>
-          <p className={styles.cardDescription}>
-            Transactions are stored in USD and converted on the fly when viewing
-            in BRL.
-          </p>
+          <h2 className={styles.cardTitle}>{t.settings.languageTitle}</h2>
+          <p className={styles.cardDescription}>{t.settings.languageDesc}</p>
         </div>
 
         <div
           className={styles.segmented}
           role="group"
-          aria-label="Currency selection"
+          aria-label={t.settings.languageTitle}
+        >
+          <button
+            type="button"
+            className={`${styles.optionBtn}${
+              language === "en" ? ` ${styles.optionActive}` : ""
+            }`}
+            aria-pressed={language === "en"}
+            onClick={() => setLanguage("en")}
+          >
+            {t.settings.english}
+          </button>
+          <button
+            type="button"
+            className={`${styles.optionBtn}${
+              language === "pt-BR" ? ` ${styles.optionActive}` : ""
+            }`}
+            aria-pressed={language === "pt-BR"}
+            onClick={() => setLanguage("pt-BR")}
+          >
+            {t.settings.portuguese}
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.card}>
+        <div className={styles.cardHeader}>
+          <h2 className={styles.cardTitle}>{t.settings.currencyTitle}</h2>
+          <p className={styles.cardDescription}>{t.settings.currencyDesc}</p>
+        </div>
+
+        <div
+          className={styles.segmented}
+          role="group"
+          aria-label={t.settings.currencyTitle}
         >
           <button
             type="button"
@@ -77,7 +108,7 @@ const Settings = () => {
             aria-pressed={currency === "USD"}
             onClick={() => setCurrency("USD")}
           >
-            USD ($) — US Dollar
+            {t.settings.usdOption}
           </button>
           <button
             type="button"
@@ -87,17 +118,14 @@ const Settings = () => {
             aria-pressed={currency === "BRL"}
             onClick={() => setCurrency("BRL")}
           >
-            BRL (R$) — Brazilian Real
+            {t.settings.brlOption}
           </button>
         </div>
 
         <label className={styles.toggleRow} htmlFor="live-fx-toggle">
           <span className={styles.toggleLabel}>
-            <span className={styles.toggleTitle}>Live Exchange Rates</span>
-            <span className={styles.toggleHint}>
-              Fetch daily USD → BRL reference rates from the Frankfurter API
-              with automatic offline fallback.
-            </span>
+            <span className={styles.toggleTitle}>{t.settings.liveFxTitle}</span>
+            <span className={styles.toggleHint}>{t.settings.liveFxHint}</span>
           </span>
           <input
             id="live-fx-toggle"
@@ -110,16 +138,16 @@ const Settings = () => {
 
         <div className={styles.fxInfo}>
           <div>
-            Active rate:{" "}
+            {t.settings.activeRate}{" "}
             <span className={`${styles.fxRate} tabular-nums`}>
               1 USD = R$ {rates.BRL.toFixed(4)}
             </span>{" "}
             (
             {fxStatus === "live"
-              ? `Live ECB rate${fxDate ? ` · ${fxDate}` : ""}`
+              ? t.settings.liveEcbRate(fxDate)
               : fxStatus === "loading"
-              ? "Updating..."
-              : "Offline fallback rate"}
+              ? t.settings.updating
+              : t.settings.offlineFallbackRate}
             )
           </div>
 
@@ -129,7 +157,7 @@ const Settings = () => {
               className={styles.secondaryBtn}
               onClick={refetchFx}
             >
-              Refresh rate
+              {t.settings.refreshRate}
             </button>
           )}
         </div>
@@ -141,7 +169,7 @@ const Settings = () => {
           className={styles.secondaryBtn}
           onClick={resetPreferences}
         >
-          Reset to Defaults
+          {t.settings.resetDefaults}
         </button>
       </div>
     </section>

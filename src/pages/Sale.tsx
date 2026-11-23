@@ -20,7 +20,7 @@ import { useData } from "../context/DataContext";
 import { usePreferences } from "../context/PreferencesContext";
 import { SaleStatus } from "../types/sale";
 import { formatDisplayDate } from "../utils/date";
-import { formatCurrency, formatPaymentMethodLabel } from "../utils/format";
+import { formatCurrency } from "../utils/format";
 import styles from "./Sale.module.css";
 
 function getInitials(name: string): string {
@@ -40,7 +40,7 @@ const Sale = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { getSaleById, loading, error, refetch } = useData();
-  const { currency, rates } = usePreferences();
+  const { currency, rates, locale, t } = usePreferences();
   const [copied, setCopied] = React.useState(false);
 
   const sale = id ? getSaleById(id) : null;
@@ -77,9 +77,9 @@ const Sale = () => {
     return (
       <EmptyState
         role="alert"
-        title="Unable to load transaction"
+        title={t.receipt.loadErrorTitle}
         description={error}
-        actionLabel="Try again"
+        actionLabel={t.receipt.tryAgain}
         onAction={refetch}
       />
     );
@@ -88,9 +88,9 @@ const Sale = () => {
   if (!sale) {
     return (
       <EmptyState
-        title="Transaction not found"
-        description={`We couldn't find a transaction with ID "${id ?? ""}".`}
-        actionLabel="Back to Sales"
+        title={t.receipt.notFoundTitle}
+        description={t.receipt.notFoundDesc(id ?? "")}
+        actionLabel={t.receipt.backToSales}
         onAction={() => navigate("/sales")}
       />
     );
@@ -99,12 +99,11 @@ const Sale = () => {
   const timePart = sale.date.split(" ")[1] ?? "";
   const installmentText =
     sale.installments && sale.installments > 1
-      ? `${sale.installments}x of ${formatCurrency(
-          sale.amount / sale.installments,
-          currency,
-          rates
-        )}`
-      : "Single payment";
+      ? t.receipt.installmentsOf(
+          sale.installments,
+          formatCurrency(sale.amount / sale.installments, currency, rates)
+        )
+      : t.receipt.singlePayment;
 
   const finalStepClass =
     sale.status === "paid"
@@ -115,24 +114,24 @@ const Sale = () => {
 
   const finalStepTitle =
     sale.status === "paid"
-      ? "Settled"
+      ? t.receipt.stepSettled
       : sale.status === "processing"
-      ? "Settling"
-      : "Declined";
+      ? t.receipt.stepSettling
+      : t.receipt.stepDeclined;
 
   const finalStepSubtitle =
     sale.status === "paid"
-      ? "Funds captured"
+      ? t.receipt.stepFundsCaptured
       : sale.status === "processing"
-      ? "In progress"
-      : "Payment failed";
+      ? t.receipt.stepInProgress
+      : t.receipt.stepPaymentFailed;
 
   return (
-    <section className={styles.page} aria-label="Transaction receipt">
+    <section className={styles.page} aria-label={t.routes.saleDetailTitle}>
       <div className={styles.actionBar}>
         <Link to="/sales" className={styles.backLink}>
           <ArrowLeftIcon width={16} height={16} />
-          Back to Sales
+          {t.receipt.backToSales}
         </Link>
 
         <button
@@ -141,7 +140,7 @@ const Sale = () => {
           onClick={() => window.print()}
         >
           <PrinterIcon width={15} height={15} />
-          Print Receipt
+          {t.receipt.printReceipt}
         </button>
       </div>
 
@@ -170,22 +169,25 @@ const Sale = () => {
             </span>
             {currency === "BRL" && (
               <span className={`${styles.baseAmount} tabular-nums`}>
-                Base: {formatCurrency(sale.amount, "USD", rates)} USD
+                {t.receipt.baseUsd(formatCurrency(sale.amount, "USD", rates))}
               </span>
             )}
             <StatusBadge status={sale.status} />
           </div>
         </header>
 
-        <ol className={styles.timeline} aria-label="Payment progress">
+        <ol
+          className={styles.timeline}
+          aria-label={t.receipt.progressAriaLabel}
+        >
           <li className={`${styles.step} ${styles.stepDone}`}>
             <span className={styles.stepIcon}>
               <CheckIcon width={14} height={14} />
             </span>
             <div className={styles.stepText}>
-              <span className={styles.stepTitle}>Created</span>
+              <span className={styles.stepTitle}>{t.receipt.stepCreated}</span>
               <span className={styles.stepSubtitle}>
-                {formatDisplayDate(sale.isoDate)}
+                {formatDisplayDate(sale.isoDate, locale)}
               </span>
             </div>
           </li>
@@ -203,9 +205,13 @@ const Sale = () => {
               )}
             </span>
             <div className={styles.stepText}>
-              <span className={styles.stepTitle}>Authorized</span>
+              <span className={styles.stepTitle}>
+                {t.receipt.stepAuthorized}
+              </span>
               <span className={styles.stepSubtitle}>
-                {sale.status === "failed" ? "Issuer rejected" : "Verified"}
+                {sale.status === "failed"
+                  ? t.receipt.stepIssuerRejected
+                  : t.receipt.stepVerified}
               </span>
             </div>
           </li>
@@ -229,7 +235,7 @@ const Sale = () => {
 
         <div className={styles.idBar}>
           <div className={styles.idGroup}>
-            <span className={styles.idLabel}>Transaction ID</span>
+            <span className={styles.idLabel}>{t.receipt.transactionId}</span>
             <span className={styles.idValue}>{sale.id}</span>
           </div>
           <button
@@ -244,7 +250,7 @@ const Sale = () => {
             ) : (
               <CopyIcon width={14} height={14} />
             )}
-            {copied ? "Copied" : "Copy ID"}
+            {copied ? t.receipt.copied : t.receipt.copyId}
           </button>
         </div>
 
@@ -254,7 +260,7 @@ const Sale = () => {
               <LayersIcon />
             </span>
             <div className={styles.detailContent}>
-              <dt className={styles.detailLabel}>Product / Plan</dt>
+              <dt className={styles.detailLabel}>{t.receipt.plan}</dt>
               <dd className={styles.detailValue}>{sale.plan}</dd>
             </div>
           </div>
@@ -264,9 +270,9 @@ const Sale = () => {
               <CalendarIcon />
             </span>
             <div className={styles.detailContent}>
-              <dt className={styles.detailLabel}>Timestamp</dt>
+              <dt className={styles.detailLabel}>{t.receipt.timestamp}</dt>
               <dd className={`${styles.detailValue} tabular-nums`}>
-                {formatDisplayDate(sale.isoDate)}
+                {formatDisplayDate(sale.isoDate, locale)}
                 {timePart ? ` · ${timePart}` : ""}
               </dd>
             </div>
@@ -277,9 +283,9 @@ const Sale = () => {
               <PaymentMethodIcon method={sale.paymentMethod} />
             </span>
             <div className={styles.detailContent}>
-              <dt className={styles.detailLabel}>Payment Method</dt>
+              <dt className={styles.detailLabel}>{t.receipt.paymentMethod}</dt>
               <dd className={styles.detailValue}>
-                {formatPaymentMethodLabel(sale.paymentMethod)}
+                {t.paymentMethods[sale.paymentMethod]}
               </dd>
             </div>
           </div>
@@ -289,7 +295,7 @@ const Sale = () => {
               <ReceiptIcon />
             </span>
             <div className={styles.detailContent}>
-              <dt className={styles.detailLabel}>Installments</dt>
+              <dt className={styles.detailLabel}>{t.receipt.installments}</dt>
               <dd className={`${styles.detailValue} tabular-nums`}>
                 {installmentText}
               </dd>

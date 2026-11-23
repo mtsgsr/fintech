@@ -5,7 +5,7 @@ import { PreferencesProvider } from "../../context/PreferencesContext";
 import Settings from "../Settings";
 
 describe("Settings page", () => {
-  it("switches theme and currency, persists to localStorage, and resets defaults", async () => {
+  it("switches theme, language, and currency, persists to localStorage, and resets defaults", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: true,
       status: 200,
@@ -30,17 +30,24 @@ describe("Settings page", () => {
     await user.click(screen.getByRole("button", { name: "Light Mode" }));
     expect(document.documentElement.dataset.theme).toBe("light");
 
-    await user.click(
-      screen.getByRole("button", { name: /BRL \(R\$\)/i })
-    );
+    await user.click(screen.getByRole("button", { name: "Português (BR)" }));
+    expect(document.documentElement.lang).toBe("pt-BR");
+    expect(screen.getByText("Aparência")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /BRL \(R\$\)/i }));
 
     const saved = JSON.parse(
       window.localStorage.getItem("fintech.preferences.v1") ?? "{}"
     );
     expect(saved.theme).toBe("light");
+    expect(saved.language).toBe("pt-BR");
     expect(saved.currency).toBe("BRL");
 
-    await user.click(screen.getByRole("button", { name: "Reset to Defaults" }));
+    await user.click(
+      screen.getByRole("button", { name: "Restaurar Padrões" })
+    );
     expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.lang).toBe("en");
+    expect(screen.getByText("Appearance")).toBeInTheDocument();
   });
 });

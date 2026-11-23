@@ -1,4 +1,5 @@
 import { useData } from "../context/DataContext";
+import { usePreferences } from "../context/PreferencesContext";
 import { getMonthRange } from "../utils/date";
 import styles from "./MonthBtn.module.css";
 
@@ -8,7 +9,8 @@ interface MonthBtnProps {
 
 const MonthBtn = ({ offset }: MonthBtnProps) => {
   const { start, end, setStart, setEnd } = useData();
-  const range = getMonthRange(offset);
+  const { locale } = usePreferences();
+  const range = getMonthRange(offset, undefined, locale);
   const isActive = start === range.start && end === range.end;
 
   function handleSelect() {

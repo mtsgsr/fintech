@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { usePreferences } from "../context/PreferencesContext";
 import { Sale } from "../types/sale";
 import { formatDisplayDate } from "../utils/date";
-import { formatCurrency, formatPaymentMethodLabel } from "../utils/format";
+import { formatCurrency } from "../utils/format";
 import StatusBadge from "./StatusBadge";
 import styles from "./SalesItem.module.css";
 
@@ -12,13 +12,13 @@ interface SalesItemProps {
 }
 
 const SalesItem = ({ sale }: SalesItemProps) => {
-  const { currency, rates } = usePreferences();
+  const { currency, rates, locale, t } = usePreferences();
 
   return (
     <Link
       to={`/sales/${sale.id}`}
       className={styles.row}
-      aria-label={`View transaction ${sale.id} for ${sale.customerName}`}
+      aria-label={`${sale.id} — ${sale.customerName}`}
     >
       <span className={styles.idText}>{sale.id}</span>
 
@@ -27,10 +27,12 @@ const SalesItem = ({ sale }: SalesItemProps) => {
         <span className={styles.plan}>{sale.plan}</span>
       </div>
 
-      <span className={styles.date}>{formatDisplayDate(sale.isoDate)}</span>
+      <span className={styles.date}>
+        {formatDisplayDate(sale.isoDate, locale)}
+      </span>
 
       <span className={styles.method}>
-        {formatPaymentMethodLabel(sale.paymentMethod)}
+        {t.paymentMethods[sale.paymentMethod]}
       </span>
 
       <div className={styles.statusCell}>

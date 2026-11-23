@@ -6,14 +6,14 @@ import Skeleton from "../components/Skeleton";
 import { useData } from "../context/DataContext";
 import { usePreferences } from "../context/PreferencesContext";
 import { PaymentMethod } from "../types/sale";
-import { formatCurrency, formatPaymentMethodLabel } from "../utils/format";
+import { formatCurrency } from "../utils/format";
 import styles from "./Summary.module.css";
 
 const PAYMENT_METHODS: PaymentMethod[] = ["card", "wallet", "ach", "wire"];
 
 const Summary = () => {
   const { data, loading, error, refetch } = useData();
-  const { currency, rates } = usePreferences();
+  const { currency, rates, t } = usePreferences();
 
   const metrics = React.useMemo(() => {
     if (!data) return null;
@@ -64,7 +64,7 @@ const Summary = () => {
         grossVolume > 0 ? Math.round((entry.volume / grossVolume) * 100) : 0;
       return {
         method,
-        label: formatPaymentMethodLabel(method),
+        label: t.paymentMethods[method],
         volume: entry.volume,
         count: entry.count,
         share,
@@ -84,7 +84,7 @@ const Summary = () => {
       conversionRate,
       breakdown,
     };
-  }, [data]);
+  }, [data, t.paymentMethods]);
 
   if (loading && !data) {
     return (
@@ -110,9 +110,9 @@ const Summary = () => {
     return (
       <EmptyState
         role="alert"
-        title="Unable to load revenue data"
+        title={t.overview.loadErrorTitle}
         description={error}
-        actionLabel="Try again"
+        actionLabel={t.overview.tryAgain}
         onAction={refetch}
       />
     );
@@ -121,48 +121,50 @@ const Summary = () => {
   if (!data || !metrics) return null;
 
   return (
-    <section className={styles.page} aria-label="Revenue overview">
+    <section className={styles.page} aria-label={t.routes.overviewTitle}>
       <div className={styles.kpiGrid}>
         <article className={styles.kpiCard}>
-          <h2 className={styles.kpiLabel}>Gross Volume</h2>
+          <h2 className={styles.kpiLabel}>{t.overview.grossVolume}</h2>
           <span className={`${styles.kpiValue} tabular-nums`}>
             {formatCurrency(metrics.grossVolume, currency, rates)}
           </span>
           <span className={styles.kpiMeta}>
-            {metrics.grossCount} active transactions
+            {t.overview.activeTransactions(metrics.grossCount)}
           </span>
         </article>
 
         <article className={styles.kpiCard}>
-          <h2 className={styles.kpiLabel}>Paid</h2>
+          <h2 className={styles.kpiLabel}>{t.overview.paid}</h2>
           <span className={`${styles.kpiValue} ${styles.kpiPaid} tabular-nums`}>
             {formatCurrency(metrics.paidVolume, currency, rates)}
           </span>
           <span className={styles.kpiMeta}>
-            {metrics.paidCount} settled payments
+            {t.overview.settledPayments(metrics.paidCount)}
           </span>
         </article>
 
         <article className={styles.kpiCard}>
-          <h2 className={styles.kpiLabel}>Processing</h2>
+          <h2 className={styles.kpiLabel}>{t.overview.processing}</h2>
           <span
             className={`${styles.kpiValue} ${styles.kpiProcessing} tabular-nums`}
           >
             {formatCurrency(metrics.processingVolume, currency, rates)}
           </span>
           <span className={styles.kpiMeta}>
-            {metrics.processingCount} pending settlement
+            {t.overview.pendingSettlement(metrics.processingCount)}
           </span>
         </article>
 
         <article className={styles.kpiCard}>
-          <h2 className={styles.kpiLabel}>Approval Rate</h2>
+          <h2 className={styles.kpiLabel}>{t.overview.approvalRate}</h2>
           <span className={`${styles.kpiValue} tabular-nums`}>
             {metrics.conversionRate}%
           </span>
           <span className={styles.kpiMeta}>
-            {metrics.failedCount} failed (
-            {formatCurrency(metrics.failedVolume, currency, rates)})
+            {t.overview.failedSummary(
+              metrics.failedCount,
+              formatCurrency(metrics.failedVolume, currency, rates)
+            )}
           </span>
         </article>
       </div>
@@ -170,10 +172,10 @@ const Summary = () => {
       <section className={styles.panel} aria-labelledby="revenue-trend-heading">
         <div className={styles.panelHeader}>
           <h2 id="revenue-trend-heading" className={styles.panelTitle}>
-            Daily Revenue Trend
+            {t.overview.dailyRevenueTrend}
           </h2>
           <span className={styles.panelSubtitle}>
-            {metrics.totalCount} total transactions in selected period
+            {t.overview.totalTransactionsInPeriod(metrics.totalCount)}
           </span>
         </div>
         <SalesGraph data={data} />
@@ -185,17 +187,17 @@ const Summary = () => {
       >
         <div className={styles.panelHeader}>
           <h2 id="payment-breakdown-heading" className={styles.panelTitle}>
-            Payment Method Breakdown
+            {t.overview.paymentMethodBreakdown}
           </h2>
           <span className={styles.panelSubtitle}>
-            Share of gross volume (excludes failed payments)
+            {t.overview.paymentBreakdownSubtitle}
           </span>
         </div>
 
         {metrics.grossCount === 0 ? (
           <EmptyState
-            title="No payment breakdown available"
-            description="Adjust the date range to see payment method distribution."
+            title={t.overview.noPaymentBreakdownTitle}
+            description={t.overview.noPaymentBreakdownDesc}
           />
         ) : (
           <div className={styles.breakdownList}>
@@ -210,7 +212,7 @@ const Summary = () => {
                 <div
                   className={styles.barTrack}
                   role="progressbar"
-                  aria-label={`${item.label} share`}
+                  aria-label={item.label}
                   aria-valuenow={item.share}
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -221,8 +223,8 @@ const Summary = () => {
                   />
                 </div>
                 <div className={`${styles.breakdownMeta} tabular-nums`}>
-                  <span>{item.count} transactions</span>
-                  <span>{item.share}% of volume</span>
+                  <span>{t.overview.transactionsCount(item.count)}</span>
+                  <span>{t.overview.percentOfVolume(item.share)}</span>
                 </div>
               </div>
             ))}

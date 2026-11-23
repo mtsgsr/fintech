@@ -23,7 +23,7 @@ const PAGE_SIZE = 12;
 
 const Sales = () => {
   const { data, loading, error, refetch } = useData();
-  const { currency, rates } = usePreferences();
+  const { currency, rates, t } = usePreferences();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const query = searchParams.get("q") ?? "";
@@ -111,9 +111,9 @@ const Sales = () => {
     return (
       <EmptyState
         role="alert"
-        title="Unable to load transactions"
+        title={t.sales.loadErrorTitle}
         description={error}
-        actionLabel="Try again"
+        actionLabel={t.sales.tryAgain}
         onAction={refetch}
       />
     );
@@ -122,17 +122,17 @@ const Sales = () => {
   if (!data) return null;
 
   return (
-    <section className={styles.page} aria-label="Transactions list">
+    <section className={styles.page} aria-label={t.routes.salesTitle}>
       <div className={styles.toolbar}>
         <div className={`${styles.field} ${styles.searchField}`}>
           <label className={styles.label} htmlFor="sales-search">
-            Search
+            {t.sales.searchLabel}
           </label>
           <input
             id="sales-search"
             type="search"
             className={styles.input}
-            placeholder="Customer, email, plan, or ID..."
+            placeholder={t.sales.searchPlaceholder}
             value={query}
             onChange={e => updateParam("q", e.target.value, "")}
           />
@@ -140,7 +140,7 @@ const Sales = () => {
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="sales-status">
-            Status
+            {t.sales.statusLabel}
           </label>
           <select
             id="sales-status"
@@ -148,16 +148,16 @@ const Sales = () => {
             value={statusFilter}
             onChange={e => updateParam("status", e.target.value, "all")}
           >
-            <option value="all">All statuses</option>
-            <option value="paid">Paid</option>
-            <option value="processing">Processing</option>
-            <option value="failed">Failed</option>
+            <option value="all">{t.sales.allStatuses}</option>
+            <option value="paid">{t.status.paid}</option>
+            <option value="processing">{t.status.processing}</option>
+            <option value="failed">{t.status.failed}</option>
           </select>
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="sales-method">
-            Payment
+            {t.sales.paymentLabel}
           </label>
           <select
             id="sales-method"
@@ -165,17 +165,17 @@ const Sales = () => {
             value={methodFilter}
             onChange={e => updateParam("method", e.target.value, "all")}
           >
-            <option value="all">All methods</option>
-            <option value="card">Credit Card</option>
-            <option value="wallet">Digital Wallet</option>
-            <option value="ach">ACH Transfer</option>
-            <option value="wire">Wire Transfer</option>
+            <option value="all">{t.sales.allMethods}</option>
+            <option value="card">{t.paymentMethods.card}</option>
+            <option value="wallet">{t.paymentMethods.wallet}</option>
+            <option value="ach">{t.paymentMethods.ach}</option>
+            <option value="wire">{t.paymentMethods.wire}</option>
           </select>
         </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="sales-sort">
-            Sort by
+            {t.sales.sortLabel}
           </label>
           <select
             id="sales-sort"
@@ -183,11 +183,11 @@ const Sales = () => {
             value={sortBy}
             onChange={e => updateParam("sort", e.target.value, "date_desc")}
           >
-            <option value="date_desc">Newest first</option>
-            <option value="date_asc">Oldest first</option>
-            <option value="amount_desc">Amount: High to Low</option>
-            <option value="amount_asc">Amount: Low to High</option>
-            <option value="customer_asc">Customer: A–Z</option>
+            <option value="date_desc">{t.sales.sortNewest}</option>
+            <option value="date_asc">{t.sales.sortOldest}</option>
+            <option value="amount_desc">{t.sales.sortAmountDesc}</option>
+            <option value="amount_asc">{t.sales.sortAmountAsc}</option>
+            <option value="customer_asc">{t.sales.sortCustomerAsc}</option>
           </select>
         </div>
 
@@ -197,18 +197,19 @@ const Sales = () => {
           disabled={filteredSales.length === 0}
           onClick={() => downloadSalesCsv(filteredSales, currency, rates)}
         >
-          Export CSV
+          {t.sales.exportCsv}
         </button>
       </div>
 
       <div className={styles.metaBar}>
         <span className="tabular-nums">
           {filteredSales.length === 0
-            ? "0 transactions"
-            : `Showing ${startIndex + 1}–${Math.min(
-                startIndex + PAGE_SIZE,
+            ? t.sales.zeroTransactions
+            : t.sales.showingRange(
+                startIndex + 1,
+                Math.min(startIndex + PAGE_SIZE, filteredSales.length),
                 filteredSales.length
-              )} of ${filteredSales.length} transactions`}
+              )}
         </span>
         {hasActiveFilters && (
           <button
@@ -216,7 +217,7 @@ const Sales = () => {
             className={styles.clearBtn}
             onClick={clearFilters}
           >
-            Clear filters
+            {t.sales.clearFilters}
           </button>
         )}
       </div>
@@ -225,26 +226,26 @@ const Sales = () => {
         <EmptyState
           title={
             hasActiveFilters
-              ? "No matching transactions"
-              : "No transactions in this date range"
+              ? t.sales.noMatchingTitle
+              : t.sales.noInDateRangeTitle
           }
           description={
             hasActiveFilters
-              ? "Try broadening your search or clearing one of the active filters."
-              : "Select another date range or month preset above to view transactions."
+              ? t.sales.noMatchingDesc
+              : t.sales.noInDateRangeDesc
           }
-          actionLabel={hasActiveFilters ? "Clear filters" : undefined}
+          actionLabel={hasActiveFilters ? t.sales.clearFilters : undefined}
           onAction={hasActiveFilters ? clearFilters : undefined}
         />
       ) : (
         <>
           <div className={styles.listHeader} aria-hidden="true">
-            <span>ID</span>
-            <span>Customer</span>
-            <span>Date</span>
-            <span>Method</span>
-            <span>Status</span>
-            <span>Amount</span>
+            <span>{t.sales.colId}</span>
+            <span>{t.sales.colCustomer}</span>
+            <span>{t.sales.colDate}</span>
+            <span>{t.sales.colMethod}</span>
+            <span>{t.sales.colStatus}</span>
+            <span>{t.sales.colAmount}</span>
           </div>
 
           <ul className={styles.list}>
@@ -258,7 +259,7 @@ const Sales = () => {
           {totalPages > 1 && (
             <nav className={styles.pagination} aria-label="Pagination">
               <span className={`${styles.pageInfo} tabular-nums`}>
-                Page {currentPage} of {totalPages}
+                {t.sales.pageOf(currentPage, totalPages)}
               </span>
               <div className={styles.pageButtons}>
                 <button
@@ -269,7 +270,7 @@ const Sales = () => {
                     updateParam("page", String(currentPage - 1), "1")
                   }
                 >
-                  Previous
+                  {t.sales.previous}
                 </button>
                 <button
                   type="button"
@@ -279,7 +280,7 @@ const Sales = () => {
                     updateParam("page", String(currentPage + 1), "1")
                   }
                 >
-                  Next
+                  {t.sales.next}
                 </button>
               </div>
             </nav>

@@ -2,6 +2,7 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 
 import { usePreferences } from "../context/PreferencesContext";
+import { Translations } from "../i18n/translations";
 import DateRange from "./DateRange";
 import Months from "./Months";
 import styles from "./Header.module.css";
@@ -12,46 +13,46 @@ interface RouteMeta {
   showDateControls: boolean;
 }
 
-function getRouteMeta(pathname: string): RouteMeta {
+function getRouteMeta(pathname: string, t: Translations): RouteMeta {
   if (pathname === "/") {
     return {
-      title: "Overview",
-      subtitle: "Revenue performance, daily trends, and payment mix",
+      title: t.routes.overviewTitle,
+      subtitle: t.routes.overviewSubtitle,
       showDateControls: true,
     };
   }
   if (pathname === "/sales") {
     return {
-      title: "Sales",
-      subtitle: "Search, filter, sort, and export customer transactions",
+      title: t.routes.salesTitle,
+      subtitle: t.routes.salesSubtitle,
       showDateControls: true,
     };
   }
   if (pathname.startsWith("/sales/")) {
     return {
-      title: "Transaction Details",
-      subtitle: "Individual payment receipt and settlement metadata",
+      title: t.routes.saleDetailTitle,
+      subtitle: t.routes.saleDetailSubtitle,
       showDateControls: false,
     };
   }
   if (pathname === "/settings") {
     return {
-      title: "Settings",
-      subtitle: "Appearance, display currency, and live exchange rates",
+      title: t.routes.settingsTitle,
+      subtitle: t.routes.settingsSubtitle,
       showDateControls: false,
     };
   }
   return {
-    title: "Page Not Found",
-    subtitle: "The requested view does not exist",
+    title: t.routes.notFoundTitle,
+    subtitle: t.routes.notFoundSubtitle,
     showDateControls: false,
   };
 }
 
 const Header = () => {
   const { pathname } = useLocation();
-  const { currency, rates, fxStatus } = usePreferences();
-  const meta = getRouteMeta(pathname);
+  const { currency, rates, fxStatus, t } = usePreferences();
+  const meta = getRouteMeta(pathname, t);
 
   React.useEffect(() => {
     document.title = `Fintech | ${meta.title}`;
