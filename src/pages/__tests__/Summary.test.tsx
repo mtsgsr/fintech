@@ -70,7 +70,12 @@ describe("Summary (Overview) page", () => {
       return {
         ok: true,
         status: 200,
-        json: async () => ({ base: "USD", date: "2026-11-22", rates: { BRL: 5.5 } }),
+        json: async () => ({
+          base: "USD",
+          quote: "BRL",
+          date: "2026-11-22",
+          rate: 5.5,
+        }),
       } as Response;
     });
 

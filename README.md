@@ -34,7 +34,7 @@ public/api/transactions.json  ──▶  useFetch (AbortController + TTL Cache +
                                         ▼
                                    DataContext  ──▶  Overview / Sales / Receipt
 
-api.frankfurter.app/latest    ──▶  useFetch (5m Cache + Fallback)
+api.frankfurter.dev/v2/rate/USD/BRL ──▶ useFetch (5m Cache + Fallback)
                                         │
                                         ▼
                                PreferencesContext (Theme + Currency + localStorage)

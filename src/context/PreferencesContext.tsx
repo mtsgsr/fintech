@@ -12,10 +12,9 @@ export type FxStatus = "live" | "fallback" | "loading";
 
 interface FrankfurterResponse {
   base: string;
+  quote: string;
   date: string;
-  rates: {
-    BRL?: number;
-  };
+  rate?: number;
 }
 
 interface StoredPreferences {
@@ -26,7 +25,7 @@ interface StoredPreferences {
 }
 
 const STORAGE_KEY = "fintech.preferences.v1";
-const FRANKFURTER_URL = "https://api.frankfurter.app/latest?from=USD&to=BRL";
+const FRANKFURTER_URL = "https://api.frankfurter.dev/v2/rate/USD/BRL";
 
 const DEFAULT_PREFERENCES: StoredPreferences = {
   theme: "dark",
@@ -109,7 +108,7 @@ export const PreferencesProvider = ({ children }: React.PropsWithChildren) => {
     cacheTtlMs: 5 * 60_000,
   });
 
-  const liveBrlRate = fxResponse?.rates?.BRL;
+  const liveBrlRate = fxResponse?.rate;
   const hasValidLiveRate =
     prefs.useLiveFx &&
     typeof liveBrlRate === "number" &&

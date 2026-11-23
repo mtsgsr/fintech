@@ -11,8 +11,9 @@ describe("Settings page", () => {
       status: 200,
       json: async () => ({
         base: "USD",
+        quote: "BRL",
         date: "2026-11-22",
-        rates: { BRL: 5.82 },
+        rate: 5.82,
       }),
     } as Response);
 
