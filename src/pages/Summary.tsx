@@ -9,30 +9,30 @@ const Summary = () => {
     <section>
       <div className="summary flex mb">
         <div className="box">
-          <h2>Vendas</h2>
+          <h2>Sales</h2>
           <span>
             {data
-              .filter(item => item.status !== "falha")
-              .reduce((acc, item) => acc + item.preco, 0)
-              .toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              .filter(item => item.status !== "failed")
+              .reduce((acc, item) => acc + item.amount, 0)
+              .toLocaleString("en-US", { style: "currency", currency: "USD" })}
           </span>
         </div>
         <div className="box">
-          <h2>Recebido</h2>
+          <h2>Paid</h2>
           <span>
             {data
-              .filter(item => item.status === "pago")
-              .reduce((acc, item) => acc + item.preco, 0)
-              .toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              .filter(item => item.status === "paid")
+              .reduce((acc, item) => acc + item.amount, 0)
+              .toLocaleString("en-US", { style: "currency", currency: "USD" })}
           </span>
         </div>
         <div className="box">
-          <h2>Processando</h2>
+          <h2>Processing</h2>
           <span>
             {data
-              .filter(item => item.status === "processando")
-              .reduce((acc, item) => acc + item.preco, 0)
-              .toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              .filter(item => item.status === "processing")
+              .reduce((acc, item) => acc + item.amount, 0)
+              .toLocaleString("en-US", { style: "currency", currency: "USD" })}
           </span>
         </div>
       </div>

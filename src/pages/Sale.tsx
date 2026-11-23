@@ -1,10 +1,7 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import useFetch from "../hooks/useFetch";
-import { ISale } from "../context/DataContext";
+import { useData } from "../context/DataContext";
 import Loading from "../components/Loading";
-
-type SaleWithoutDate = Omit<ISale, "data">;
 
 const loadingStyle: React.CSSProperties = {
   display: "flex",
@@ -14,9 +11,9 @@ const loadingStyle: React.CSSProperties = {
 
 const Sale = () => {
   const { id } = useParams();
-  const { data, loading } = useFetch<SaleWithoutDate>(
-    `https://data.origamid.dev/vendas/${id}`
-  );
+  const { getSaleById, loading } = useData();
+  const data = id ? getSaleById(id) : null;
+
   if (loading === true)
     return (
       <div style={loadingStyle} className="mb">
@@ -29,16 +26,16 @@ const Sale = () => {
       <div className="box mb" style={{ fontFamily: "monospace" }}>
         ID: {data.id}
       </div>
-      <div className="box mb">Nome: {data.nome}</div>
+      <div className="box mb">Customer: {data.customerName}</div>
       <div className="box mb">
-        Preço:{" "}
-        {data.preco.toLocaleString("pt-BR", {
+        Amount:{" "}
+        {data.amount.toLocaleString("en-US", {
           style: "currency",
-          currency: "BRL",
+          currency: "USD",
         })}
       </div>
       <div className="box mb">Status: {data.status}</div>
-      <div className="box mb">Pagamento: {data.pagamento}</div>
+      <div className="box mb">Payment: {data.paymentMethod}</div>
     </div>
   );
 };

@@ -10,31 +10,33 @@ import {
 } from "recharts";
 
 type SaleDay = {
-  data: string;
-  pago: number;
-  processando: number;
-  falha: number;
+  date: string;
+  paid: number;
+  processing: number;
+  failed: number;
 };
 
 function transformData(data: ISale[]): SaleDay[] {
   const days = data.reduce((acc: { [key: string]: SaleDay }, item) => {
-    const day = item.data.split(" ")[0];
+    const day = item.isoDate;
     if (!acc[day]) {
       acc[day] = {
-        data: day,
-        pago: 0,
-        falha: 0,
-        processando: 0,
+        date: day,
+        paid: 0,
+        failed: 0,
+        processing: 0,
       };
     }
-    acc[day][item.status] += item.preco;
+    acc[day][item.status] += item.amount;
     return acc;
   }, {});
 
-  return Object.values(days).map(day => ({
-    ...day,
-    data: day.data.substring(5).split("-").reverse().join("-"),
-  }));
+  return Object.values(days)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map(day => ({
+      ...day,
+      date: day.date.substring(5),
+    }));
 }
 
 const SalesGraph = ({ data }: { data: ISale[] }) => {
@@ -42,7 +44,7 @@ const SalesGraph = ({ data }: { data: ISale[] }) => {
   return (
     <ResponsiveContainer height={400} width="99%">
       <LineChart data={transformedData}>
-        <XAxis dataKey="data" />
+        <XAxis dataKey="date" />
         <YAxis />
         <Tooltip
           contentStyle={{
@@ -52,16 +54,16 @@ const SalesGraph = ({ data }: { data: ISale[] }) => {
           }}
         />
         <Legend />
-        <Line type="monotone" dataKey="pago" stroke="#7ee599" strokeWidth={3} />
+        <Line type="monotone" dataKey="paid" stroke="#7ee599" strokeWidth={3} />
         <Line
           type="monotone"
-          dataKey="processando"
+          dataKey="processing"
           stroke="#e29b37"
           strokeWidth={3}
         />
         <Line
           type="monotone"
-          dataKey="falha"
+          dataKey="failed"
           stroke="#c92c4b"
           strokeWidth={3}
         />

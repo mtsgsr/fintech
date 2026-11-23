@@ -7,11 +7,11 @@ const SalesItem = ({ sale }: { sale: ISale }) => {
       <NavLink to={`/sales/${sale.id}`} style={{ fontFamily: "monospace" }}>
         {sale.id}
       </NavLink>
-      <div>{sale.nome}</div>
+      <div>{sale.customerName}</div>
       <div>
-        {sale.preco.toLocaleString("pt-BR", {
+        {sale.amount.toLocaleString("en-US", {
           style: "currency",
-          currency: "BRL",
+          currency: "USD",
         })}
       </div>
     </div>
