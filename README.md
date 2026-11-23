@@ -1,92 +1,81 @@
-# Fintech — Revenue Analytics Dashboard
+# Fintech revenue dashboard
 
-A clean, responsive fintech analytics dashboard built with **React**, **TypeScript**, **Vite**, **Recharts**, and **CSS Modules**. Designed to showcase modern frontend fundamentals: resilient data fetching, multi-currency conversion with live FX rates, URL-synced filtering, accessible design tokens, automated testing, and CI.
+This React and TypeScript web app tracks daily sales revenue, filters transactions, converts amounts between USD and BRL, and switches between English and Brazilian Portuguese.
 
----
+## Routes
 
-## Features
+The application exposes four routes and a fallback page.
 
-- **Overview (`/`)**
-  - Four key revenue KPIs (**Gross Volume**, **Paid**, **Processing**, and **Approval Rate**) computed in a single memoized pass with transaction counts.
-  - Interactive **Daily Revenue Trend** chart with compact currency axes, custom themed tooltips, and empty-state handling.
-  - **Payment Method Breakdown** across Credit Card, Digital Wallet, ACH Transfer, and Wire Transfer with accessible progress bars.
-  - Quick monthly presets (overflow-safe across month-end dates) and custom date range inputs.
-- **Sales (`/sales`)**
-  - **URL-synced state** (`useSearchParams`) for search, status filter, payment method filter, sorting, and pagination — refreshing or sharing a URL preserves the exact view.
-  - One-click **CSV Export** of the currently filtered dataset in the active display currency.
-- **Transaction Receipt (`/sales/:id`)**
-  - Receipt-style detail view with copy-to-clipboard Transaction ID, customer email, plan, payment method, and installment breakdown.
-- **Settings (`/settings`)**
-  - **Dark & Light Theme** powered by CSS custom properties and persisted in `localStorage`.
-  - **EN / PT-BR Language Switcher** with typed translations and localized `Intl.DateTimeFormat` dates/months.
-  - **USD / BRL Currency Switcher** backed by live ECB reference rates from the [Frankfurter API](https://www.frankfurter.app/) with automatic offline fallback.
+- `/` (**Overview**): Displays four KPI cards (**Gross Volume**, **Paid**, **Processing**, and **Approval Rate**), a daily revenue chart, and a payment method breakdown across **Credit Card**, **Digital Wallet**, **ACH Transfer**, and **Wire Transfer**. You can filter the view with custom start and end dates or four monthly preset buttons.
+- `/sales` (**Sales**): Searches and filters transactions by text, status, and payment method. The page sorts and paginates results, syncs all controls to URL query parameters through `useSearchParams`, and exports the filtered list to CSV. Click any transaction row to open its receipt.
+- `/sales/:id` (**Transaction Details**): Displays customer details, a copyable transaction ID, a three-step settlement timeline, payment method metadata, installment math, and a **Print Receipt** button.
+- `/settings` (**Settings**): Switches between dark and light themes, English and Brazilian Portuguese, and USD and BRL display currencies. Preferences persist in `localStorage`.
+- `*` (**Page Not Found**): Renders a 404 view with a link back to `/`.
 
----
+## Design decisions
 
-## Architecture & Technical Highlights
+These choices keep the dashboard reliable offline and fast on slow networks.
 
-```
-public/api/transactions.json  ──▶  useFetch (AbortController + TTL Cache + Retry)
-                                        │
-                                        ▼
-                            transactionAdapter (Validation + Relative Date Anchoring)
-                                        │
-                                        ▼
-                                   DataContext  ──▶  Overview / Sales / Receipt
+- **Self-hosted dataset with relative dates.** `public/api/transactions.json` stores 240 transactions with `daysAgo` offsets instead of fixed calendar dates. `src/utils/transactionAdapter.ts` validates each record at runtime and resolves its date against today so the default 30-day window always has data.
+- **Custom fetch hook.** `src/hooks/useFetch.tsx` cancels stale requests with `AbortController`, caches responses in memory with a TTL, supports an `enabled` flag, and resets previous errors when `refetch` runs.
+- **Live exchange rates with fallback.** `src/context/PreferencesContext.tsx` reads the daily USD to BRL rate from the [Frankfurter v2 API](https://frankfurter.dev/). If the request fails or you turn live rates off in **Settings**, the app falls back to a default rate so currency conversion still works.
+- **Selective code splitting.** `src/App.tsx` lazy-loads `Summary`, `Sales`, `Sale`, and `NotFound` with `React.lazy`, and `src/pages/Summary.tsx` lazy-loads `SalesGraph` behind a skeleton. KPI cards render before Recharts downloads. `Settings` stays in the main bundle (about 1 kB gzipped) so switching to it has no loading delay.
+- **CSS Modules and design tokens.** `src/styles/tokens.css` defines dark and light color variables. Component styles live in `*.module.css` files with `:focus-visible` outlines, `tabular-nums` alignment, and `prefers-reduced-motion` support.
 
-api.frankfurter.dev/v2/rate/USD/BRL ──▶ useFetch (5m Cache + Fallback)
-                                        │
-                                        ▼
-                               PreferencesContext (Theme + Currency + localStorage)
-```
+## Run the app locally
 
-- **Self-Hosted Fresh Dataset:** Transactions are served from `/api/transactions.json` using relative `daysAgo` offsets resolved by [`transactionAdapter.ts`](src/utils/transactionAdapter.ts), so the dashboard always displays recent activity without relying on fragile third-party mock servers.
-- **Custom `useFetch` Hook:** Demonstrates React async fundamentals — `AbortController` race-condition prevention, stale-error clearing on retry, in-memory TTL caching, and conditional fetching (`enabled`).
-- **Zero-Framework Design System:** Built with semantic CSS custom properties ([`tokens.css`](src/styles/tokens.css)) and component-scoped CSS Modules with `:focus-visible` keyboard rings, `tabular-nums` alignment, and `prefers-reduced-motion` support.
-- **Strict TypeScript & Automated Testing:** Enforces `strict`, `noUnusedLocals`, and `noUnusedParameters`, backed by Vitest + React Testing Library unit, hook, and page integration tests.
+You need Node.js 22 or newer and pnpm 12.
 
----
+1. Install the dependencies:
 
-## Tech Stack
+	```bash
+	pnpm install
+	```
 
-- **UI:** React 18, TypeScript 5, React Router 6, Recharts
-- **Styling:** CSS Modules + CSS Custom Properties (Dark & Light themes)
-- **Tooling:** Vite, ESLint, pnpm
-- **Testing & CI:** Vitest, React Testing Library, jsdom, GitHub Actions
+2. Start the development server:
 
----
+	```bash
+	pnpm dev
+	```
 
-## Getting Started
+3. Open the local URL that Vite prints in your terminal.
 
-```bash
-# Install dependencies
-pnpm install
+## Run verification checks
 
-# Start local dev server
-pnpm dev
+Run these commands from the repository root to verify code style, types, tests, and the production bundle.
 
-# Run quality checks
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-```
+- Lint the codebase: `pnpm lint`
+- Check TypeScript types: `pnpm typecheck`
+- Run the Vitest suite (6 files, 17 tests): `pnpm test`
+- Build the production bundle: `pnpm build`
+- Preview the production bundle locally: `pnpm preview`
 
----
+## Project layout
 
-## Project Structure
+The repository separates static data, domain logic, state contexts, and UI components.
 
 ```text
-├── .github/workflows/ci.yml   # Lint, typecheck, test, and build CI
-├── public/api/
-│   └── transactions.json      # Self-hosted 240-record fintech dataset
-└── src/
-    ├── components/            # Layout, charts, date controls, reusable primitives
-    ├── context/               # DataContext & PreferencesContext (theme + FX)
-    ├── hooks/                 # Upgraded useFetch hook + hook tests
-    ├── pages/                 # Summary, Sales, Sale, Settings, NotFound + integration tests
-    ├── styles/                # Design tokens & global reset
-    ├── test/                  # Vitest setup
-    ├── types/                 # Domain & raw DTO TypeScript types
-    └── utils/                 # Date helpers, adapter, formatting, CSV export + unit tests
+.github/workflows/ci.yml   GitHub Actions workflow (lint, typecheck, test, build)
+public/api/
+  transactions.json        240-record transaction dataset
+src/
+  assets/                  Logo and inline SVG icon components
+  components/              Navigation, header, chart, date controls, shared UI
+  context/                 DataContext and PreferencesContext
+  hooks/                   useFetch hook and hook tests
+  i18n/                    Typed English and Brazilian Portuguese translations
+  pages/                   Route views and integration tests
+  styles/                  Theme tokens and global reset
+  test/                    Vitest setup and localStorage fallback
+  types/                   Transaction and currency TypeScript types
+  utils/                   Date helpers, adapter, formatters, CSV export, unit tests
 ```
+
+## Stack
+
+The project uses these main packages.
+
+- React 18, TypeScript 5, React Router 7, and Recharts
+- CSS Modules and CSS custom properties
+- Vite 6, ESLint 9, and pnpm 12
+- Vitest 5, React Testing Library, jsdom, and GitHub Actions
