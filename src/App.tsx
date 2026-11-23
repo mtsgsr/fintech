@@ -11,6 +11,8 @@ import Header from "./components/Header";
 import Summary from "./pages/Summary";
 import Sales from "./pages/Sales";
 import Sale from "./pages/Sale";
+import Settings from "./pages/Settings";
+import NotFound from "./pages/NotFound";
 
 function App() {
   return (
@@ -25,6 +27,8 @@ function App() {
                 <Route path="/" element={<Summary />} />
                 <Route path="/sales" element={<Sales />} />
                 <Route path="/sales/:id" element={<Sale />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
           </div>
