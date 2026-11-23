@@ -130,3 +130,9 @@
   display: flex;
   justify-content: flex-end;
 }
+
+@media (max-width: 480px) {
+  .segmented {
+    grid-template-columns: 1fr;
+  }
+}

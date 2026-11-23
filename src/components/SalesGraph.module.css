@@ -3,6 +3,12 @@
   height: 360px;
 }
 
+@media (max-width: 560px) {
+  .wrapper {
+    height: 260px;
+  }
+}
+
 .tooltip {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-strong);
