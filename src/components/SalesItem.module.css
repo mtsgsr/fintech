@@ -7,8 +7,12 @@
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
   transition: border-color var(--transition-fast),
-    background-color var(--transition-fast);
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .row:hover {
@@ -16,16 +20,11 @@
   background-color: var(--bg-elevated);
 }
 
-.idLink {
+.idText {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--accent-primary);
-  text-decoration: none;
-}
-
-.idLink:hover {
-  text-decoration: underline;
 }
 
 .customer {
@@ -91,7 +90,7 @@
     grid-row: 1 / 2;
   }
 
-  .idLink {
+  .idText {
     grid-column: 1 / 2;
   }
 

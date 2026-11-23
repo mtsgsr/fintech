@@ -107,10 +107,10 @@ describe("Sales page", () => {
     await user.selectOptions(screen.getByLabelText("Sort by"), "amount_asc");
 
     const links = screen.getAllByRole("link");
-    expect(links.map(l => l.textContent)).toEqual([
-      "txn_102",
-      "txn_103",
-      "txn_101",
+    expect(links.map(l => l.getAttribute("href"))).toEqual([
+      "/sales/txn_102",
+      "/sales/txn_103",
+      "/sales/txn_101",
     ]);
   });
 });

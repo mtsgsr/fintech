@@ -15,14 +15,12 @@ const SalesItem = ({ sale }: SalesItemProps) => {
   const { currency, rates } = usePreferences();
 
   return (
-    <article className={styles.row}>
-      <Link
-        to={`/sales/${sale.id}`}
-        className={styles.idLink}
-        aria-label={`View transaction ${sale.id} for ${sale.customerName}`}
-      >
-        {sale.id}
-      </Link>
+    <Link
+      to={`/sales/${sale.id}`}
+      className={styles.row}
+      aria-label={`View transaction ${sale.id} for ${sale.customerName}`}
+    >
+      <span className={styles.idText}>{sale.id}</span>
 
       <div className={styles.customer}>
         <span className={styles.customerName}>{sale.customerName}</span>
@@ -42,7 +40,7 @@ const SalesItem = ({ sale }: SalesItemProps) => {
       <span className={`${styles.amount} tabular-nums`}>
         {formatCurrency(sale.amount, currency, rates)}
       </span>
-    </article>
+    </Link>
   );
 };
 
