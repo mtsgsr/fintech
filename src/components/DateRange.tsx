@@ -1,20 +1,28 @@
-import React from "react";
-import DateInput from "./DateInput";
 import { useData } from "../context/DataContext";
+import DateInput from "./DateInput";
+import styles from "./DateRange.module.css";
 
 const DateRange = () => {
   const { start, setStart, end, setEnd } = useData();
 
   return (
-    <form className="box flex" onSubmit={e => e.preventDefault()}>
+    <form
+      className={styles.form}
+      onSubmit={e => e.preventDefault()}
+      aria-label="Date range filter"
+    >
       <DateInput
-        label="Início"
+        id="date-range-start"
+        label="Start Date"
         value={start}
+        max={end}
         onChange={({ target }) => setStart(target.value)}
       />
       <DateInput
-        label="Final"
+        id="date-range-end"
+        label="End Date"
         value={end}
+        min={start}
         onChange={({ target }) => setEnd(target.value)}
       />
     </form>

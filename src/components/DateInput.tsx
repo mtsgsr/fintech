@@ -1,40 +1,21 @@
 import React from "react";
+import styles from "./DateInput.module.css";
 
-const generalStyle: React.CSSProperties = {
-  fontSize: "1rem",
-  color: "var(--color-2)",
-  padding: "var(--gap-s) .75rem",
-  backgroundColor: "var(--color-4)",
-  borderRadius: "var(--gap-md)",
-};
-
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  marginBottom: "var(--gap-s)",
-  fontWeight: "600",
-  ...generalStyle,
-};
-
-const inputStyle: React.CSSProperties = {
-  border: "none",
-  fontFamily: "monospace",
-  ...generalStyle,
-};
-
-type IDateInput = React.ComponentProps<"input"> & {
+type DateInputProps = React.ComponentProps<"input"> & {
   label: string;
+  id: string;
 };
 
-const DateInput = ({ label, ...props }: IDateInput) => {
+const DateInput = ({ label, id, ...props }: DateInputProps) => {
   return (
-    <div>
-      <label style={labelStyle} htmlFor={label}>
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
         {label}
       </label>
       <input
-        style={inputStyle}
-        id={label}
-        name={label}
+        className={styles.input}
+        id={id}
+        name={id}
         type="date"
         {...props}
       />

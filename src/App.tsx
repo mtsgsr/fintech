@@ -1,6 +1,6 @@
-import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import "./style.css";
+import "./styles/tokens.css";
+import "./styles/global.css";
 
 import { DataContextProvider } from "./context/DataContext";
 import { PreferencesProvider } from "./context/PreferencesContext";
@@ -17,9 +17,9 @@ function App() {
     <BrowserRouter>
       <PreferencesProvider>
         <DataContextProvider>
-          <div className="container">
+          <div className="app-shell">
             <Sidenav />
-            <main>
+            <main className="app-main">
               <Header />
               <Routes>
                 <Route path="/" element={<Summary />} />
