@@ -28,7 +28,7 @@ function getRouteMeta(pathname: string, t: Translations): RouteMeta {
       showDateControls: true,
     };
   }
-  if (pathname.startsWith("/sales/")) {
+  if (/^\/sales\/[^/]+$/.test(pathname)) {
     return {
       title: t.routes.saleDetailTitle,
       subtitle: t.routes.saleDetailSubtitle,
