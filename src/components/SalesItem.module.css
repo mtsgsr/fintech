@@ -1,0 +1,106 @@
+.row {
+  display: grid;
+  grid-template-columns: 100px minmax(180px, 1.4fr) 120px 130px 120px minmax(110px, 0.8fr);
+  gap: var(--space-md);
+  align-items: center;
+  padding: 0.9rem var(--space-lg);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.row:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-elevated);
+}
+
+.idText {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.customer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.customerName {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plan {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.date {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.method {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.statusCell {
+  display: flex;
+  align-items: center;
+}
+
+.amount {
+  justify-self: end;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    gap: var(--space-xs) var(--space-md);
+    padding: var(--space-md);
+  }
+
+  .customer {
+    grid-column: 1 / 2;
+  }
+
+  .amount {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+  }
+
+  .idText {
+    grid-column: 1 / 2;
+  }
+
+  .statusCell {
+    grid-column: 2 / 3;
+    justify-self: end;
+  }
+
+  .date,
+  .method {
+    font-size: 0.75rem;
+  }
+}

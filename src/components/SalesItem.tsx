@@ -1,20 +1,48 @@
-import { NavLink } from "react-router-dom";
-import { ISale } from "../context/DataContext";
+import { Link } from "react-router-dom";
 
-const SalesItem = ({ sale }: { sale: ISale }) => {
+import { usePreferences } from "../context/PreferencesContext";
+import { Sale } from "../types/sale";
+import { formatDisplayDate } from "../utils/date";
+import { formatCurrency } from "../utils/format";
+import StatusBadge from "./StatusBadge";
+import styles from "./SalesItem.module.css";
+
+interface SalesItemProps {
+  sale: Sale;
+}
+
+const SalesItem = ({ sale }: SalesItemProps) => {
+  const { currency, rates, locale, t } = usePreferences();
+
   return (
-    <div className="sale box">
-      <NavLink to={`/sales/${sale.id}`} style={{ fontFamily: "monospace" }}>
-        {sale.id}
-      </NavLink>
-      <div>{sale.nome}</div>
-      <div>
-        {sale.preco.toLocaleString("pt-BR", {
-          style: "currency",
-          currency: "BRL",
-        })}
+    <Link
+      to={`/sales/${sale.id}`}
+      className={styles.row}
+      aria-label={`${sale.id} — ${sale.customerName}`}
+    >
+      <span className={styles.idText}>{sale.id}</span>
+
+      <div className={styles.customer}>
+        <span className={styles.customerName}>{sale.customerName}</span>
+        <span className={styles.plan}>{sale.plan}</span>
       </div>
-    </div>
+
+      <span className={styles.date}>
+        {formatDisplayDate(sale.isoDate, locale)}
+      </span>
+
+      <span className={styles.method}>
+        {t.paymentMethods[sale.paymentMethod]}
+      </span>
+
+      <div className={styles.statusCell}>
+        <StatusBadge status={sale.status} />
+      </div>
+
+      <span className={`${styles.amount} tabular-nums`}>
+        {formatCurrency(sale.amount, currency, rates)}
+      </span>
+    </Link>
   );
 };
 
